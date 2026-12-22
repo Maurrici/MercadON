@@ -487,14 +487,26 @@ export default function PurchaseItemScreen() {
                 <Text style={styles.count}>
                   {filteredProducts.length} {filteredProducts.length === 1 ? 'produto' : 'produtos'}
                 </Text>
-                {filteredProducts.map((product) => (
-                  <ProductRow
-                    details={formatSelectionDetails(product, plannedItems)}
-                    key={product.id}
-                    name={product.name}
-                    onPress={() => selectProduct(product)}
-                  />
-                ))}
+                {filteredProducts.map((product) => {
+                  const planned = plannedItems.find((item) => item.productId === product.id);
+                  const status = planned?.status;
+                  return (
+                    <ProductRow
+                      details={formatSelectionDetails(product, planned)}
+                      key={product.id}
+                      name={product.name}
+                      onPress={() => selectProduct(product)}
+                      statusLabel={
+                        status === 'fulfilled'
+                          ? '✓ Lista atendida'
+                          : status === 'partial'
+                            ? '◐ Adicionado parcialmente'
+                            : undefined
+                      }
+                      statusTone={status === 'partial' ? 'warning' : 'success'}
+                    />
+                  );
+                })}
               </ScrollView>
             ) : (
               <View style={styles.centered}>
@@ -641,12 +653,11 @@ export default function PurchaseItemScreen() {
 
 function formatSelectionDetails(
   product: ProductListItem,
-  plannedItems: readonly ShoppingListProgressItem[],
+  planned: ShoppingListProgressItem | undefined,
 ): string {
   const details = formatProductDetails(product);
-  const planned = plannedItems.find((item) => item.productId === product.id);
   if (!planned) return details;
-  if (planned.remainingQuantityMilli === 0) return `Lista atendida · ${details}`;
+  if (planned.remainingQuantityMilli === 0) return details;
   return `Na lista: falta ${formatQuantityMilli(planned.remainingQuantityMilli, planned.quantityUnit)} · ${details}`;
 }
 
