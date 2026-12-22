@@ -116,6 +116,14 @@ export default function PurchaseListProgressScreen() {
                 <ProductRow
                   details={`${status}${remaining} · ${item.remainingEstimateCents === null ? 'Sem referência de preço' : `Restante ${formatCurrencyFromCents(item.remainingEstimateCents)}`}`}
                   name={item.product?.name ?? 'Produto não disponível'}
+                  statusLabel={
+                    item.status === 'fulfilled'
+                      ? '✓ Lista atendida'
+                      : item.status === 'partial'
+                        ? '◐ Adicionado parcialmente'
+                        : undefined
+                  }
+                  statusTone={item.status === 'partial' ? 'warning' : 'success'}
                 />
               );
             }}

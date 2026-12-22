@@ -19,6 +19,7 @@ export function ProductRow({
   onPressActions,
 }: ProductRowProps) {
   const emphasized = statusLabel !== undefined;
+  const accessibilityLabel = statusLabel ? `${name}. ${statusLabel}. ${details ?? ''}` : undefined;
   const content = (
     <>
       <View style={styles.content}>
@@ -66,12 +67,20 @@ export function ProductRow({
     statusTone === 'success' ? styles.successContainer : styles.warningContainer;
 
   if (!onPress) {
-    return <View style={[styles.container, emphasized && emphasisStyle]}>{content}</View>;
+    return (
+      <View
+        accessibilityLabel={accessibilityLabel}
+        accessible={emphasized}
+        style={[styles.container, emphasized && emphasisStyle]}
+      >
+        {content}
+      </View>
+    );
   }
 
   return (
     <Pressable
-      accessibilityLabel={statusLabel ? `${name}. ${statusLabel}. ${details ?? ''}` : undefined}
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [
