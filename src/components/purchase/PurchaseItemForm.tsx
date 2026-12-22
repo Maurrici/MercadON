@@ -4,7 +4,13 @@ import { getMeasurementUnitLabel, type MeasurementUnit } from '@/domain/enums/Me
 import type { ProductCommercializationType } from '@/domain/enums/ProductCommercializationType';
 import type { PriceComparison } from '@/services/purchase-item.service';
 import { colors, spacing, typography } from '@/theme';
-import { formatCurrencyFromCents } from '@/utils/formatters';
+import {
+  formatCurrencyFromCents,
+  hasMoreThanTwoDecimalPlaces,
+  maskDecimalQuantityInput,
+  maskIntegerQuantityInput,
+  maskMoneyInput,
+} from '@/utils/formatters';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PriceComparisonIndicator } from './PriceComparisonIndicator';
 
@@ -51,23 +57,29 @@ export function PurchaseItemForm({
       <AppInput
         required
         error={errors.quantity}
-        inputMode={fixed ? 'numeric' : 'decimal'}
-        keyboardType={fixed ? 'number-pad' : 'decimal-pad'}
+        inputMode="numeric"
+        keyboardType="number-pad"
         label={fixed ? 'Quantidade de unidades' : `Quantidade (${unitLabel})`}
         maxLength={18}
-        onChangeText={(value) => onChangeField('quantity', value)}
+        onChangeText={(value) =>
+          onChangeField(
+            'quantity',
+            fixed ? maskIntegerQuantityInput(value) : maskDecimalQuantityInput(value),
+          )
+        }
         placeholder={fixed ? 'Ex.: 2' : 'Ex.: 1,275'}
         returnKeyType="next"
+        suffix={fixed ? undefined : unitLabel}
         value={values.quantity}
       />
       <AppInput
         required
         error={errors.price}
-        inputMode="decimal"
-        keyboardType="decimal-pad"
+        inputMode="numeric"
+        keyboardType="number-pad"
         label={fixed ? 'Preço por unidade' : 'Preço total pago'}
         maxLength={18}
-        onChangeText={(value) => onChangeField('price', value)}
+        onChangeText={(value) => onChangeField('price', maskMoneyInput(value))}
         placeholder="R$ 0,00"
         returnKeyType="done"
         value={values.price}
@@ -78,6 +90,13 @@ export function PurchaseItemForm({
           ? 'Informe quantos pacotes ou unidades comerciais foram comprados.'
           : `Informe a quantidade efetivamente adquirida em ${unitLabel} e o valor total pago.`}
       </Text>
+
+      {!fixed && hasMoreThanTwoDecimalPlaces(values.quantity) ? (
+        <Text accessibilityRole="alert" style={styles.precisionNotice}>
+          Esta quantidade possui três casas decimais. Ela será preservada enquanto o campo não for
+          alterado; para uma nova entrada exata, use uma unidade menor, como g ou ml.
+        </Text>
+      ) : null}
 
       {comparison || (totalPriceCents !== null && totalPriceCents !== undefined) ? (
         <View style={styles.summary}>
@@ -110,6 +129,7 @@ export function PurchaseItemForm({
 const styles = StyleSheet.create({
   form: { gap: spacing.lg },
   hint: { ...typography.caption, fontSize: 13, lineHeight: 19, color: colors.textSecondary },
+  precisionNotice: { ...typography.caption, lineHeight: 18, color: colors.warning },
   summary: {
     gap: spacing.md,
     padding: spacing.lg,

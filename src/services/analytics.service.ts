@@ -64,7 +64,7 @@ export type AnalyticPriceUnit = Extract<MeasurementUnit, 'UNIT' | 'KG' | 'L'>;
 export type PriceHistoryOccurrence = {
   itemId: UUID;
   purchaseId: UUID;
-  marketId: UUID;
+  marketId: UUID | null;
   marketName: string;
   purchasedAt: ISODate;
   normalizedPriceCents: number;

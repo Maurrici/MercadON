@@ -2,7 +2,8 @@ import type { ISODate, ISODateTime, UUID } from '@/domain/types';
 
 type PurchaseBase = {
   id: UUID;
-  marketId: UUID;
+  marketId: UUID | null;
+  shoppingListId: UUID | null;
 
   createdAt: ISODateTime;
   updatedAt: ISODateTime;

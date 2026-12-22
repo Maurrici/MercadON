@@ -13,6 +13,7 @@ import type {
   SaveDraftPurchaseRecord,
 } from '@/domain/repositories/purchase.repository';
 import type { ISODate, ISODateTime, UUID } from '@/domain/types';
+import type { ShoppingListRepository } from '@/domain/repositories/shopping-list.repository';
 import type {
   PurchaseTransactionRepositories,
   PurchaseTransactionRunner,
@@ -55,6 +56,7 @@ export class InMemoryPurchaseRepository implements PurchaseRepository {
     if (await this.findActiveDraft()) throw new Error('Já existe um rascunho ativo.');
     const purchase: Purchase = {
       ...input,
+      shoppingListId: input.shoppingListId ?? null,
       status: 'DRAFT',
       purchasedAt: null,
       deletedAt: null,
@@ -63,9 +65,15 @@ export class InMemoryPurchaseRepository implements PurchaseRepository {
     return { ...purchase };
   }
 
-  async updateDraftMarket(id: UUID, marketId: UUID, updatedAt: ISODateTime): Promise<Purchase> {
+  async updateDraftContext(
+    id: UUID,
+    marketId: UUID | null,
+    shoppingListId: UUID | null,
+    updatedAt: ISODateTime,
+  ): Promise<Purchase> {
     const purchase = this.requireActiveDraft(id);
     purchase.marketId = marketId;
+    purchase.shoppingListId = shoppingListId;
     purchase.updatedAt = updatedAt;
     return { ...purchase };
   }
@@ -93,7 +101,7 @@ export class InMemoryPurchaseRepository implements PurchaseRepository {
 
   async updateCompleted(
     id: UUID,
-    marketId: UUID,
+    marketId: UUID | null,
     purchasedAt: ISODate,
     updatedAt: ISODateTime,
   ): Promise<Purchase> {
@@ -261,9 +269,22 @@ export function createPurchaseTransactionRepositories(
   products: PurchaseTransactionRepositories['products'],
   purchases: PurchaseRepository,
   purchaseItems: PurchaseItemRepository,
+  shoppingLists: ShoppingListRepository = emptyShoppingListRepository,
 ): PurchaseTransactionRepositories {
-  return { markets, products, purchases, purchaseItems };
+  return { markets, products, purchases, purchaseItems, shoppingLists };
 }
+
+const emptyShoppingListRepository: ShoppingListRepository = {
+  listActive: async () => [],
+  findById: async () => null,
+  create: async () => {
+    throw new Error('Não implementado.');
+  },
+  rename: async () => {
+    throw new Error('Não implementado.');
+  },
+  softDelete: async () => undefined,
+};
 
 function copyItem(item: PurchaseItem): PurchaseItem {
   return { ...item };

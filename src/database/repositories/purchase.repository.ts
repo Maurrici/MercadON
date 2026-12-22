@@ -9,7 +9,8 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 type PurchaseRow = {
   id: string;
-  market_id: string;
+  market_id: string | null;
+  shopping_list_id: string | null;
   status: Purchase['status'];
   purchased_at: string | null;
   created_at: string;
@@ -24,6 +25,7 @@ function mapPurchase(row: PurchaseRow): Purchase {
   const base = {
     id: row.id,
     marketId: row.market_id,
+    shoppingListId: row.shopping_list_id,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deletedAt: row.deleted_at,
@@ -74,20 +76,27 @@ export function createPurchaseRepository(db: SQLiteDatabase): PurchaseRepository
       await db.runAsync(purchaseSQL.createDraft, {
         $id: input.id,
         $marketId: input.marketId,
+        $shoppingListId: input.shoppingListId ?? null,
         $createdAt: input.createdAt,
         $updatedAt: input.updatedAt,
       });
 
       return {
         ...input,
+        shoppingListId: input.shoppingListId ?? null,
         status: 'DRAFT',
         purchasedAt: null,
         deletedAt: null,
       };
     },
 
-    async updateDraftMarket(id, marketId, updatedAt): Promise<Purchase> {
-      const result = await db.runAsync(purchaseSQL.updateDraftMarket, [marketId, updatedAt, id]);
+    async updateDraftContext(id, marketId, shoppingListId, updatedAt): Promise<Purchase> {
+      const result = await db.runAsync(purchaseSQL.updateDraftContext, [
+        marketId,
+        shoppingListId,
+        updatedAt,
+        id,
+      ]);
       if (result.changes !== 1) throw new Error('Rascunho não encontrado para alteração.');
 
       const row = await db.getFirstAsync<PurchaseRow>(purchaseSQL.findById, [id]);
@@ -133,7 +142,7 @@ export function createPurchaseRepository(db: SQLiteDatabase): PurchaseRepository
 }
 
 const purchaseColumns = `
-  id, market_id, status, purchased_at, created_at, updated_at, deleted_at
+  id, market_id, shopping_list_id, status, purchased_at, created_at, updated_at, deleted_at
 `;
 
 const purchaseSQL = {
@@ -150,13 +159,13 @@ const purchaseSQL = {
     LIMIT 1;
   `,
   listCompleted: `
-    SELECT p.id, p.market_id, p.status, p.purchased_at,
+    SELECT p.id, p.market_id, p.shopping_list_id, p.status, p.purchased_at,
            p.created_at, p.updated_at, p.deleted_at,
-           m.name AS market_name,
+           COALESCE(m.name, 'Sem mercado') AS market_name,
            COUNT(pi.id) AS item_count,
            COALESCE(SUM(pi.total_price_cents), 0) AS total_price_cents
     FROM purchases p
-    INNER JOIN markets m ON m.id = p.market_id
+    LEFT JOIN markets m ON m.id = p.market_id
     LEFT JOIN purchase_items pi
       ON pi.purchase_id = p.id AND pi.deleted_at IS NULL
     WHERE p.status = 'COMPLETED' AND p.deleted_at IS NULL
@@ -165,14 +174,14 @@ const purchaseSQL = {
   `,
   createDraft: `
     INSERT INTO purchases (
-      id, market_id, status, purchased_at, created_at, updated_at, deleted_at
+      id, market_id, shopping_list_id, status, purchased_at, created_at, updated_at, deleted_at
     ) VALUES (
-      $id, $marketId, 'DRAFT', NULL, $createdAt, $updatedAt, NULL
+      $id, $marketId, $shoppingListId, 'DRAFT', NULL, $createdAt, $updatedAt, NULL
     );
   `,
-  updateDraftMarket: `
+  updateDraftContext: `
     UPDATE purchases
-    SET market_id = ?, updated_at = ?
+    SET market_id = ?, shopping_list_id = ?, updated_at = ?
     WHERE id = ? AND status = 'DRAFT' AND deleted_at IS NULL;
   `,
   completeDraft: `

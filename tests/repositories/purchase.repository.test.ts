@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 const draftRow = {
   id: 'purchase-draft',
   market_id: 'market-1',
+  shopping_list_id: null,
   status: 'DRAFT' as const,
   purchased_at: null,
   created_at: '2026-10-23T12:00:00.000Z',
@@ -43,6 +44,7 @@ describe('SQLite PurchaseRepository', () => {
     await expect(repository.findActiveDraft()).resolves.toEqual({
       id: 'purchase-draft',
       marketId: 'market-1',
+      shoppingListId: null,
       status: 'DRAFT',
       purchasedAt: null,
       createdAt: draftRow.created_at,
@@ -81,8 +83,8 @@ describe('SQLite PurchaseRepository', () => {
       }),
     ).resolves.toMatchObject({ status: 'DRAFT', purchasedAt: null, deletedAt: null });
     expect(runAsync).toHaveBeenCalledWith(
-      expect.stringContaining("$id, $marketId, 'DRAFT', NULL"),
-      expect.objectContaining({ $marketId: 'market-1' }),
+      expect.stringContaining("$id, $marketId, $shoppingListId, 'DRAFT', NULL"),
+      expect.objectContaining({ $marketId: 'market-1', $shoppingListId: null }),
     );
   });
 

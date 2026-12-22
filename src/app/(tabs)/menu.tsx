@@ -19,6 +19,12 @@ export default function MenuScreen() {
 
         <View style={styles.cards}>
           <AccessCard
+            description="Planeje produtos e quantidades"
+            icon="☷"
+            onPress={() => router.push('/shopping-lists')}
+            title="Listas de compras"
+          />
+          <AccessCard
             description="Consulte e corrija compras realizadas"
             icon="✓"
             onPress={() => router.push('/purchases/history')}

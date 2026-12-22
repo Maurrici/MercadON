@@ -73,7 +73,9 @@ export default function CompletedPurchaseDetailsScreen() {
         completedPurchaseService.getDetails(purchaseId),
         marketService.listMarkets(),
       ]);
-      const historicalMarket = await marketService.getMarket(nextDetails.purchase.marketId);
+      const historicalMarket = nextDetails.purchase.marketId
+        ? await marketService.getMarket(nextDetails.purchase.marketId)
+        : null;
       const historicalItems = await Promise.all(
         nextDetails.items.map(async (item): Promise<HistoricalItem> => {
           const storedProduct = await productService.getProduct(item.productId);
@@ -237,7 +239,11 @@ export default function CompletedPurchaseDetailsScreen() {
       <View style={styles.summary}>
         <View>
           <Text style={styles.summaryLabel}>Mercado</Text>
-          <Text style={styles.summaryValue}>{currentMarket?.name ?? 'Mercado não disponível'}</Text>
+          <Text style={styles.summaryValue}>
+            {details?.purchase.marketId === null
+              ? 'Sem mercado'
+              : (currentMarket?.name ?? 'Mercado não disponível')}
+          </Text>
         </View>
         <View style={styles.summaryTotal}>
           <Text style={styles.summaryLabel}>Total</Text>

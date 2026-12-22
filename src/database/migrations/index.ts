@@ -6,6 +6,7 @@ import { addCategoryDescriptions } from './004_add_category_descriptions';
 import { addProductCommercializationType } from './005_add_product_commercialization_type';
 import { createPurchaseFoundation } from './006_purchase_foundation';
 import { normalizePurchaseDates } from './007_normalize_purchase_dates';
+import { addShoppingLists } from './008_shopping_lists';
 
 type MigrationConnection = Pick<SQLiteDatabase, 'execAsync' | 'getAllAsync' | 'runAsync'>;
 
@@ -23,6 +24,7 @@ const MIGRATIONS: readonly Migration[] = [
   { version: 5, up: addProductCommercializationType, requiresForeignKeysOff: true },
   { version: 6, up: createPurchaseFoundation, requiresForeignKeysOff: true },
   { version: 7, up: normalizePurchaseDates },
+  { version: 8, up: addShoppingLists, requiresForeignKeysOff: true },
 ];
 
 const DATABASE_VERSION = MIGRATIONS.at(-1)?.version ?? 0;
