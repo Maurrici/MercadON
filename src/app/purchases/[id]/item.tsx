@@ -28,12 +28,15 @@ import { useProductService } from '@/hooks/useProductService';
 import { useCompletedPurchaseService } from '@/hooks/useCompletedPurchaseService';
 import { usePurchaseItemService } from '@/hooks/usePurchaseItemService';
 import { usePurchaseService } from '@/hooks/usePurchaseService';
+import { useShoppingListService } from '@/hooks/useShoppingListService';
 import { ProductValidationError, type ProductFormErrors } from '@/services/product.service';
 import {
   PurchaseItemValidationError,
   type PriceComparison,
 } from '@/services/purchase-item.service';
 import { colors, spacing, typography } from '@/theme';
+import { formatMilliInput, formatQuantityMilli } from '@/utils/formatters';
+import type { ShoppingListProgressItem } from '@/services/shopping-list.service';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -83,9 +86,11 @@ export default function PurchaseItemScreen() {
   const purchaseItemService = usePurchaseItemService();
   const productService = useProductService();
   const completedPurchaseService = useCompletedPurchaseService();
+  const shoppingListService = useShoppingListService();
   const [products, setProducts] = useState<ProductListItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [purchaseProductIds, setPurchaseProductIds] = useState<Set<string>>(new Set());
+  const [plannedItems, setPlannedItems] = useState<ShoppingListProgressItem[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductListItem | null>(null);
   const [alreadyAdded, setAlreadyAdded] = useState(false);
   const [query, setQuery] = useState('');
@@ -123,6 +128,10 @@ export default function PurchaseItemScreen() {
         setProducts(availableProducts);
         setCategories(availableCategories);
         setPurchaseProductIds(new Set(draft.items.map((item) => item.productId)));
+        if (!historyMode && draft.purchase.shoppingListId) {
+          const progress = await shoppingListService.getPurchaseProgress(purchaseId);
+          if (active) setPlannedItems(progress?.items ?? []);
+        }
 
         if (itemId) {
           const item = draft.items.find((candidate) => candidate.id === itemId);
@@ -150,7 +159,15 @@ export default function PurchaseItemScreen() {
     return () => {
       active = false;
     };
-  }, [completedPurchaseService, historyMode, itemId, productService, purchaseId, purchaseService]);
+  }, [
+    completedPurchaseService,
+    historyMode,
+    itemId,
+    productService,
+    purchaseId,
+    purchaseService,
+    shoppingListService,
+  ]);
 
   useEffect(() => {
     if (!selectedProduct || alreadyAdded || !itemValues.quantity || !itemValues.price) {
@@ -197,14 +214,18 @@ export default function PurchaseItemScreen() {
 
   const filteredProducts = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase('pt-BR');
-    return normalized
+    const matches = normalized
       ? products.filter((product) =>
           [product.name, product.brand, product.categoryName].some((value) =>
             value?.toLocaleLowerCase('pt-BR').includes(normalized),
           ),
         )
       : products;
-  }, [products, query]);
+    const plannedIds = new Set(plannedItems.map((item) => item.productId));
+    return [...matches].sort(
+      (left, right) => Number(plannedIds.has(right.id)) - Number(plannedIds.has(left.id)),
+    );
+  }, [plannedItems, products, query]);
 
   const categoryOptions = useMemo(
     () =>
@@ -238,7 +259,12 @@ export default function PurchaseItemScreen() {
     }
     setSelectedProduct(product);
     setAlreadyAdded(purchaseProductIds.has(product.id) && !itemId);
-    setItemValues(EMPTY_ITEM_FORM);
+    const planned = plannedItems.find((item) => item.productId === product.id);
+    setItemValues(
+      planned && planned.remainingQuantityMilli > 0
+        ? { quantity: formatMilliInput(planned.remainingQuantityMilli), price: '' }
+        : EMPTY_ITEM_FORM,
+    );
     setItemErrors({});
     setComparison(null);
     setPreviewTotal(null);
@@ -461,14 +487,26 @@ export default function PurchaseItemScreen() {
                 <Text style={styles.count}>
                   {filteredProducts.length} {filteredProducts.length === 1 ? 'produto' : 'produtos'}
                 </Text>
-                {filteredProducts.map((product) => (
-                  <ProductRow
-                    details={formatProductDetails(product)}
-                    key={product.id}
-                    name={product.name}
-                    onPress={() => selectProduct(product)}
-                  />
-                ))}
+                {filteredProducts.map((product) => {
+                  const planned = plannedItems.find((item) => item.productId === product.id);
+                  const status = planned?.status;
+                  return (
+                    <ProductRow
+                      details={formatSelectionDetails(product, planned)}
+                      key={product.id}
+                      name={product.name}
+                      onPress={() => selectProduct(product)}
+                      statusLabel={
+                        status === 'fulfilled'
+                          ? '✓ Lista atendida'
+                          : status === 'partial'
+                            ? '◐ Adicionado parcialmente'
+                            : undefined
+                      }
+                      statusTone={status === 'partial' ? 'warning' : 'success'}
+                    />
+                  );
+                })}
               </ScrollView>
             ) : (
               <View style={styles.centered}>
@@ -611,6 +649,16 @@ export default function PurchaseItemScreen() {
       />
     </SafeAreaView>
   );
+}
+
+function formatSelectionDetails(
+  product: ProductListItem,
+  planned: ShoppingListProgressItem | undefined,
+): string {
+  const details = formatProductDetails(product);
+  if (!planned) return details;
+  if (planned.remainingQuantityMilli === 0) return details;
+  return `Na lista: falta ${formatQuantityMilli(planned.remainingQuantityMilli, planned.quantityUnit)} · ${details}`;
 }
 
 const styles = StyleSheet.create({

@@ -116,6 +116,8 @@ async function clearOperationalData(database: SQLiteDatabase): Promise<void> {
   await database.execAsync(`
     DELETE FROM purchase_items;
     DELETE FROM purchases;
+    DELETE FROM shopping_list_items;
+    DELETE FROM shopping_lists;
     DELETE FROM products;
     DELETE FROM markets;
   `);

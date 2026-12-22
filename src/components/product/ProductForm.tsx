@@ -10,6 +10,7 @@ import {
 } from '@/domain/enums/ProductCommercializationType';
 import type { ProductStructureProtection } from '@/services/product.service';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { maskDecimalQuantityInput, maskIntegerQuantityInput } from '@/utils/formatters';
 
 export type ProductFormValues = {
   name: string;
@@ -133,12 +134,21 @@ export function ProductForm({
             <View style={styles.packageQuantity}>
               <AppInput
                 disabled={structureLocked}
-                inputMode="decimal"
                 label="Quantidade"
                 placeholder="Ex.: 500"
                 value={values.packageQuantity}
                 error={errors.packageQuantity}
-                onChangeText={(value) => onChangeField('packageQuantity', value)}
+                onChangeText={(value) =>
+                  onChangeField(
+                    'packageQuantity',
+                    values.packageUnit === 'UNIT'
+                      ? maskIntegerQuantityInput(value)
+                      : maskDecimalQuantityInput(value),
+                  )
+                }
+                inputMode="numeric"
+                keyboardType="number-pad"
+                suffix={unitLabel ?? undefined}
               />
             </View>
             <View style={styles.packageUnit}>

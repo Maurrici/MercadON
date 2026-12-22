@@ -56,11 +56,17 @@ export default function RootLayout() {
 
                 <Stack.Screen name="markets/index" options={{ headerShown: false }} />
 
+                <Stack.Screen name="shopping-lists/index" options={{ headerShown: false }} />
+
+                <Stack.Screen name="shopping-lists/[id]" options={{ headerShown: false }} />
+
                 <Stack.Screen name="purchases/create" options={{ headerShown: false }} />
 
                 <Stack.Screen name="purchases/[id]" options={{ headerShown: false }} />
 
                 <Stack.Screen name="purchases/[id]/item" options={{ headerShown: false }} />
+
+                <Stack.Screen name="purchases/[id]/list" options={{ headerShown: false }} />
 
                 <Stack.Screen name="purchases/history/index" options={{ headerShown: false }} />
 

@@ -242,7 +242,7 @@ function parseQuantity(value: string, type: Product['commercializationType']): n
 }
 
 function parseMoney(value: string): number {
-  const text = value.trim().replace(/^R\$\s*/, '');
+  const text = normalizeNumericText(value.trim().replace(/^R\$\s*/, ''));
   if (!text) throw new PurchaseItemValidationError({ price: 'Informe o preço.' });
   return parseScaledDecimal(text, 2, true, 'price');
 }
@@ -253,8 +253,9 @@ function parseScaledDecimal(
   allowZero: boolean,
   field: 'quantity' | 'price',
 ): number {
+  const normalizedText = normalizeNumericText(text);
   const expression = new RegExp(`^\\d+(?:[.,]\\d{1,${decimalPlaces}})?$`);
-  if (!expression.test(text)) {
+  if (!expression.test(normalizedText)) {
     throw new PurchaseItemValidationError({
       [field]:
         field === 'price'
@@ -263,7 +264,7 @@ function parseScaledDecimal(
     });
   }
 
-  const [whole, fraction = ''] = text.replace(',', '.').split('.');
+  const [whole, fraction = ''] = normalizedText.replace(',', '.').split('.');
   const scale = 10n ** BigInt(decimalPlaces);
   const scaled = BigInt(whole) * scale + BigInt(fraction.padEnd(decimalPlaces, '0'));
   if (!allowZero && scaled === 0n) {
@@ -277,6 +278,11 @@ function parseScaledDecimal(
       ? 'Preço acima do limite permitido.'
       : 'Quantidade acima do limite permitido.',
   );
+}
+
+function normalizeNumericText(text: string): string {
+  if (text.includes(',')) return text.replace(/\./g, '');
+  return text;
 }
 
 function parseSafeBigInt(text: string, message: string): bigint {

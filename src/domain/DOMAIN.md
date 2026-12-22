@@ -11,7 +11,8 @@ Entidades persistidas usam UUID v4, independentes do SQLite. `createdAt` e `upda
 
 ## Entidades e relações
 
-- `Market 1:N Purchase`; toda compra possui `marketId` obrigatório.
+- `Market 1:N Purchase`; `marketId` é opcional e ausência é apresentada como **Sem mercado**.
+- `ShoppingList 1:N ShoppingListItem`; uma compra pode vincular uma lista opcional.
 - `Purchase 1:N PurchaseItem`.
 - `Product 1:N PurchaseItem`.
 - `Category 1:N Product`; categoria é opcional.
@@ -30,6 +31,8 @@ Quando um produto estiver presente em compra concluída, forma de comercializaç
 ## Compras e itens
 
 Existe no máximo uma compra `DRAFT`. Ela é persistida ao confirmar a preparação e após cada alteração de mercado ou item. Sair da tela não descarta o rascunho.
+
+Listas de compras são modelos reutilizáveis e independentes do carrinho. O vínculo com um rascunho apenas prioriza produtos e permite calcular progresso; não cria itens automaticamente nem modifica a lista ao concluir ou descartar a compra.
 
 Produtos `FIXED` registram quantidade inteira de unidades comerciais e preço por unidade comercial. Produtos `VARIABLE` registram quantidade efetivamente adquirida na unidade cadastrada e preço total pago.
 

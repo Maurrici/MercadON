@@ -15,6 +15,7 @@ const draft: PurchaseDraftDetails = {
   purchase: {
     id: 'purchase-1',
     marketId: 'market-1',
+    shoppingListId: null,
     status: 'DRAFT',
     purchasedAt: null,
     createdAt: NOW,
@@ -68,7 +69,7 @@ describe('preenchimento da edição de item', () => {
   it('usa preço unitário para produto fixo', () => {
     expect(toPurchaseItemFormValues(draft.items[0])).toEqual({
       quantity: '2',
-      price: '14,90',
+      price: 'R$ 14,90',
     });
   });
 
@@ -82,7 +83,7 @@ describe('preenchimento da edição de item', () => {
         unitPriceCents: null,
         totalPriceCents: 5087,
       }),
-    ).toEqual({ quantity: '1,275', price: '50,87' });
+    ).toEqual({ quantity: '1,275', price: 'R$ 50,87' });
   });
 });
 

@@ -4,17 +4,17 @@
 
 ## Alinhamentos já concluídos
 
-| ID          | Situação resolvida                                                                                                                          |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **RES-001** | `Product` já possui `commercializationType` (`FIXED` ou `VARIABLE`) e validações específicas por tipo.                                      |
-| **RES-002** | A identidade de produto e o índice único já incluem a forma de comercialização.                                                             |
-| **RES-003** | Produtos existentes são migrados como `FIXED`, preservando IDs e referências.                                                               |
-| **RES-004** | `Purchase.marketId` e a tabela `purchases` já exigem mercado; a documentação foi reconciliada com a regra atual que remove **Sem mercado**. |
-| **RES-005** | A entrada de preço para produtos `FIXED` foi definida como preço por unidade comercial; para `VARIABLE`, é o preço total pago.              |
-| **RES-006** | Produtos presentes em item ativo de `DRAFT` também têm forma de comercialização e medidas estruturais protegidas.                           |
-| **RES-007** | A remoção do último item de compra concluída é bloqueada; para remover todo o conteúdo, o usuário deve excluir a compra.                    |
-| **RES-008** | Histórico exibe nome, marca e categoria atuais; fatos estruturais e financeiros permanecem preservados no item.                             |
-| **RES-011** | Produtos possuem filtro por múltiplas categorias em bottom sheet reutilizável, combinável com busca textual.                                |
+| ID          | Situação resolvida                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **RES-001** | `Product` já possui `commercializationType` (`FIXED` ou `VARIABLE`) e validações específicas por tipo.                         |
+| **RES-002** | A identidade de produto e o índice único já incluem a forma de comercialização.                                                |
+| **RES-003** | Produtos existentes são migrados como `FIXED`, preservando IDs e referências.                                                  |
+| **RES-004** | Regra substituída na M5: `Purchase.marketId` passou a ser opcional e a preparação oferece **Sem mercado**.                     |
+| **RES-005** | A entrada de preço para produtos `FIXED` foi definida como preço por unidade comercial; para `VARIABLE`, é o preço total pago. |
+| **RES-006** | Produtos presentes em item ativo de `DRAFT` também têm forma de comercialização e medidas estruturais protegidas.              |
+| **RES-007** | A remoção do último item de compra concluída é bloqueada; para remover todo o conteúdo, o usuário deve excluir a compra.       |
+| **RES-008** | Histórico exibe nome, marca e categoria atuais; fatos estruturais e financeiros permanecem preservados no item.                |
+| **RES-011** | Produtos possuem filtro por múltiplas categorias em bottom sheet reutilizável, combinável com busca textual.                   |
 
 ## Divergências encerradas pela M3
 
@@ -43,7 +43,7 @@
 - **Não** apagar itens concluídos para permitir mudança de comercialização.
 - **Não** reiniciar ou versionar o histórico de preços para contornar mudança estrutural.
 - **Não** permitir duas compras `DRAFT` simultâneas.
-- **Não** oferecer compra sem mercado.
+- **Não** criar automaticamente itens no carrinho ao selecionar uma lista.
 - **Não** comparar totais de linhas com quantidades diferentes.
 
 ## Referências

@@ -41,7 +41,7 @@ export type CompletedPurchaseService = {
   getDetails(purchaseId: UUID): Promise<CompletedPurchaseDetails>;
   updateDetails(
     purchaseId: UUID,
-    marketId: UUID,
+    marketId: UUID | null,
     purchasedAt: ISODate,
   ): Promise<CompletedPurchaseDetails>;
   previewItem(
@@ -212,7 +212,8 @@ async function requireAvailableProductForCorrection(
   return product;
 }
 
-async function requireActiveMarket(markets: MarketRepository, marketId: UUID) {
+async function requireActiveMarket(markets: MarketRepository, marketId: UUID | null) {
+  if (marketId === null) return;
   const market = await markets.findById(marketId);
   if (!market || market.deletedAt !== null) throw new Error('Mercado não encontrado.');
 }

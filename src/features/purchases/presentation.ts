@@ -18,7 +18,10 @@ export function toDraftSummary(details: PurchaseDraftDetails, markets: Market[])
   const market = markets.find((candidate) => candidate.id === details.purchase.marketId);
   return {
     purchase: details.purchase,
-    marketName: market?.name ?? 'Mercado não disponível',
+    marketName:
+      details.purchase.marketId === null
+        ? 'Sem mercado'
+        : (market?.name ?? 'Mercado não disponível'),
     itemCount: details.items.length,
     totalPriceCents: details.totalPriceCents,
   };

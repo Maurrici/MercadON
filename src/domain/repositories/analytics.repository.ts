@@ -38,7 +38,7 @@ export type PriceOccurrenceRecord = {
   productBrand: string | null;
   currentCommercializationType: ProductCommercializationType;
   currentMeasurementUnit: MeasurementUnit | null;
-  marketId: UUID;
+  marketId: UUID | null;
   marketName: string;
   purchasedAt: ISODate;
   itemCreatedAt: ISODateTime;

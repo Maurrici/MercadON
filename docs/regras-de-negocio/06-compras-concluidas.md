@@ -3,7 +3,7 @@
 ## Consulta
 
 - **RN-HIS-001 — Histórico:** compras concluídas integram o histórico de gastos e fornecem dados para comparações de preços futuras.
-- **RN-HIS-002 — Listagem:** ordenar por data da compra (mais recentes primeiro). Exibir pelo menos data, mercado, total e quantidade de itens. Toda compra possui mercado cadastrado.
+- **RN-HIS-002 — Listagem:** ordenar por data da compra (mais recentes primeiro). Exibir pelo menos data, mercado ou **Sem mercado**, total e quantidade de itens.
 - **RN-HIS-003 — Detalhe:** mostrar mercado, data, total e itens; para cada item, mostrar produto, quantidade/unidade, preço unitário normalizado e total pago.
 - **RN-HIS-004 — Histórico fiel:** manter quantidades, unidades e valores realmente pagos em cada item. Alterar nome, marca ou categoria do produto não deve reinterpretar fatos financeiros antigos.
 - **RN-HIS-004A — Dados cadastrais atuais:** histórico exibe nome, marca e categoria atuais de produto/mercado. Não criar snapshot textual no item; tipo de comercialização, unidade, quantidade e valores financeiros permanecem preservados.

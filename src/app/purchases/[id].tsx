@@ -308,9 +308,25 @@ export default function PurchaseCartScreen() {
         >
           <Text style={styles.title}>Compra em andamento</Text>
           <Text numberOfLines={1} style={styles.marketName}>
-            {currentMarket?.name ?? 'Mercado não disponível'} · Alterar
+            {draft?.purchase.marketId === null
+              ? 'Sem mercado'
+              : (currentMarket?.name ?? 'Mercado não disponível')}{' '}
+            · Alterar
           </Text>
         </Pressable>
+        {draft?.purchase.shoppingListId ? (
+          <Pressable
+            accessibilityLabel="Ver progresso da lista"
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() =>
+              router.push({ pathname: '/purchases/[id]/list', params: { id: purchaseId } })
+            }
+            style={styles.headerButton}
+          >
+            <Text style={styles.listIcon}>☷</Text>
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityLabel="Ações da compra"
           accessibilityRole="button"
@@ -531,6 +547,7 @@ const styles = StyleSheet.create({
   headerButton: { width: 44, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   backIcon: { fontSize: 30, lineHeight: 36, color: colors.primary },
   menuIcon: { fontSize: 25, lineHeight: 30, color: colors.textSecondary },
+  listIcon: { fontSize: 23, lineHeight: 28, fontWeight: '700', color: colors.primary },
   marketHeading: { flex: 1, alignItems: 'center', gap: 1 },
   title: { ...typography.body, fontWeight: '700', color: colors.textPrimary },
   marketName: { ...typography.caption, color: colors.primary },

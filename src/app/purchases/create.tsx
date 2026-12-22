@@ -4,9 +4,12 @@ import { FeedbackToast } from '@/components/FeedbackToast';
 import { type MarketFormValues } from '@/components/market/MarketForm';
 import { MarketSelectionSheet } from '@/components/purchase';
 import { SelectField } from '@/components/SelectField';
+import { ShoppingListPickerSheet } from '@/components/shopping-list';
 import type { Market } from '@/domain/models/Market';
+import type { ShoppingListSummary } from '@/domain/repositories/shopping-list.repository';
 import { useMarketService } from '@/hooks/useMarketService';
 import { usePurchaseService } from '@/hooks/usePurchaseService';
+import { useShoppingListService } from '@/hooks/useShoppingListService';
 import { MarketValidationError } from '@/services/market.service';
 import { colors, spacing, typography } from '@/theme';
 import { useRouter } from 'expo-router';
@@ -29,10 +32,15 @@ export default function CreatePurchaseScreen() {
   const router = useRouter();
   const purchaseService = usePurchaseService();
   const marketService = useMarketService();
+  const shoppingListService = useShoppingListService();
   const [markets, setMarkets] = useState<Market[]>([]);
+  const [shoppingLists, setShoppingLists] = useState<ShoppingListSummary[]>([]);
   const [selectedMarketId, setSelectedMarketId] = useState<string | null>(null);
+  const [marketChoiceMade, setMarketChoiceMade] = useState(false);
+  const [selectedShoppingListId, setSelectedShoppingListId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [pickerVisible, setPickerVisible] = useState(false);
+  const [listPickerVisible, setListPickerVisible] = useState(false);
   const [pickerMode, setPickerMode] = useState<'select' | 'create'>('select');
   const [formValues, setFormValues] = useState<MarketFormValues>(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState<Partial<Record<'name', string>>>({});
@@ -45,14 +53,19 @@ export default function CreatePurchaseScreen() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([marketService.listMarkets(), purchaseService.getDraft()])
-      .then(([availableMarkets, draft]) => {
+    Promise.all([
+      marketService.listMarkets(),
+      shoppingListService.list(),
+      purchaseService.getDraft(),
+    ])
+      .then(([availableMarkets, availableLists, draft]) => {
         if (!active) return;
         if (draft) {
           router.replace({ pathname: '/purchases/[id]', params: { id: draft.purchase.id } });
           return;
         }
         setMarkets(availableMarkets);
+        setShoppingLists(availableLists);
       })
       .catch(() => {
         if (active) setFeedback({ tone: 'danger', message: 'Não foi possível preparar a compra.' });
@@ -63,7 +76,7 @@ export default function CreatePurchaseScreen() {
     return () => {
       active = false;
     };
-  }, [marketService, purchaseService, router]);
+  }, [marketService, purchaseService, router, shoppingListService]);
 
   useEffect(() => {
     if (!feedback) return;
@@ -79,6 +92,8 @@ export default function CreatePurchaseScreen() {
   }, [markets, query]);
 
   const selectedMarket = markets.find((market) => market.id === selectedMarketId) ?? null;
+  const selectedShoppingList =
+    shoppingLists.find((list) => list.id === selectedShoppingListId) ?? null;
 
   async function reloadMarkets(preferredId?: string) {
     const availableMarkets = await marketService.listMarkets();
@@ -147,10 +162,10 @@ export default function CreatePurchaseScreen() {
   }
 
   async function startPurchase() {
-    if (!selectedMarketId) return;
+    if (!marketChoiceMade) return;
     setStarting(true);
     try {
-      const draft = await purchaseService.startDraft(selectedMarketId);
+      const draft = await purchaseService.startDraft(selectedMarketId, selectedShoppingListId);
       router.replace({ pathname: '/purchases/[id]', params: { id: draft.purchase.id } });
     } catch {
       setFeedback({ tone: 'danger', message: 'Não foi possível iniciar a compra.' });
@@ -191,22 +206,39 @@ export default function CreatePurchaseScreen() {
           <View style={styles.introduction}>
             <Text style={styles.heading}>Onde você vai comprar?</Text>
             <Text style={styles.description}>
-              O mercado é obrigatório e poderá ser alterado durante a compra.
+              Escolha um mercado ou continue sem informar. Você poderá alterar durante a compra.
             </Text>
           </View>
 
           <SelectField
-            required
             label="Mercado"
             onPress={openPicker}
             placeholder="Selecionar mercado"
-            value={selectedMarket?.name}
+            value={marketChoiceMade ? (selectedMarket?.name ?? 'Sem mercado') : undefined}
+          />
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setSelectedMarketId(null);
+              setMarketChoiceMade(true);
+            }}
+            style={styles.noMarketAction}
+          >
+            <Text style={styles.noMarketLabel}>Continuar sem mercado</Text>
+          </Pressable>
+
+          <SelectField
+            label="Lista de compras (opcional)"
+            onPress={() => setListPickerVisible(true)}
+            placeholder="Sem lista"
+            value={selectedShoppingList?.name ?? 'Sem lista'}
           />
 
           <View style={styles.footer}>
             {feedback ? <FeedbackToast message={feedback.message} tone={feedback.tone} /> : null}
             <AppButton
-              disabled={!selectedMarketId}
+              disabled={!marketChoiceMade}
               loading={starting}
               onPress={() => void startPurchase()}
               title="Iniciar compra"
@@ -240,13 +272,25 @@ export default function CreatePurchaseScreen() {
         mode={pickerMode}
         onCancelCreate={() => setPickerMode('select')}
         onChangeQuery={setQuery}
-        onConfirm={() => setPickerVisible(false)}
+        onConfirm={() => {
+          setMarketChoiceMade(true);
+          setPickerVisible(false);
+        }}
         onRequestClose={() => setPickerVisible(false)}
         onSelectMarket={setSelectedMarketId}
         onStartCreate={openCreateMarket}
         query={query}
         selectedMarketId={selectedMarketId}
         visible={pickerVisible}
+      />
+
+      <ShoppingListPickerSheet
+        lists={shoppingLists}
+        onConfirm={() => setListPickerVisible(false)}
+        onRequestClose={() => setListPickerVisible(false)}
+        onSelect={setSelectedShoppingListId}
+        selectedId={selectedShoppingListId}
+        visible={listPickerVisible}
       />
 
       <ConfirmationSheet
@@ -284,6 +328,8 @@ const styles = StyleSheet.create({
   heading: { ...typography.title, fontSize: 21, fontWeight: '700', color: colors.textPrimary },
   description: { ...typography.bodySmall, color: colors.textSecondary },
   footer: { flex: 1, justifyContent: 'flex-end', gap: spacing.sm, paddingBottom: spacing.sm },
+  noMarketAction: { minHeight: 42, alignItems: 'flex-start', justifyContent: 'center' },
+  noMarketLabel: { ...typography.bodySmall, fontWeight: '700', color: colors.primary },
   cancel: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   cancelLabel: { ...typography.bodySmall, fontSize: 15, fontWeight: '600', color: colors.primary },
 });

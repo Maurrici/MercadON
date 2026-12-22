@@ -2,9 +2,9 @@
 
 ## Preparação e criação
 
-- **RN-CMP-001 — Início:** a aba **Compras** mostra **Iniciar compra** quando não há rascunho. A preparação permite selecionar um mercado existente ou cadastrar um novo; o mercado é obrigatório e não existe opção **Sem mercado**.
+- **RN-CMP-001 — Início:** a aba **Compras** mostra **Iniciar compra** quando não há rascunho. A preparação permite selecionar um mercado existente, cadastrar um novo ou continuar **Sem mercado**. Uma lista de compras pode ser vinculada opcionalmente.
 - **RN-CMP-002 — Limite:** **no máximo uma compra `DRAFT` ativa** por vez. Se já houver uma, a ação de iniciar compra deve **retomá-la**, não criar outra.
-- **RN-CMP-003 — Persistência inicial:** ao confirmar nova compra, criar e persistir imediatamente `DRAFT` no SQLite, com `createdAt` automático e `marketId` obrigatório. Sair da preparação sem confirmar não cria rascunho.
+- **RN-CMP-003 — Persistência inicial:** ao confirmar nova compra, criar e persistir imediatamente `DRAFT` no SQLite, com `createdAt` automático, `marketId` opcional e `shoppingListId` opcional. Sair da preparação sem confirmar não cria rascunho.
 - **RN-CMP-004 — Mercado alterável:** durante a compra em andamento, permitir trocar o mercado pelo cabeçalho sem descartar ou reiniciar os itens.
 
 ## Uso e persistência
@@ -23,14 +23,15 @@
 
 ## Informações que permanecem consultáveis durante o uso
 
-- Mercado atual cadastrado.
+- Mercado atual ou indicação **Sem mercado**.
+- Progresso da lista vinculada, quando houver.
 - Total acumulado.
 - Lista de itens em ordem de inclusão.
 - Ação de adicionar produto e acesso à finalização.
 
-## Fora do escopo
+## Evolução posterior
 
-- Preparar nova compra a partir de uma lista de compras prévia (possibilidade futura, **não** parte da M3).
+- A Milestone 5 adicionou listas prévias opcionais sem alterar o limite de um único rascunho.
 
 ## Fontes
 

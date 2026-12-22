@@ -4,17 +4,45 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 export type ProductRowProps = {
   name: string;
   details?: string | null;
+  statusLabel?: string;
+  statusTone?: 'success' | 'warning';
   onPress?: () => void;
   onPressActions?: () => void;
 };
 
-export function ProductRow({ name, details, onPress, onPressActions }: ProductRowProps) {
+export function ProductRow({
+  name,
+  details,
+  statusLabel,
+  statusTone = 'success',
+  onPress,
+  onPressActions,
+}: ProductRowProps) {
+  const emphasized = statusLabel !== undefined;
+  const accessibilityLabel = statusLabel ? `${name}. ${statusLabel}. ${details ?? ''}` : undefined;
   const content = (
     <>
       <View style={styles.content}>
         <Text numberOfLines={1} style={styles.name}>
           {name}
         </Text>
+        {statusLabel ? (
+          <View
+            style={[
+              styles.statusBadge,
+              statusTone === 'success' ? styles.successBadge : styles.warningBadge,
+            ]}
+          >
+            <Text
+              style={[
+                styles.statusLabel,
+                statusTone === 'success' ? styles.successLabel : styles.warningLabel,
+              ]}
+            >
+              {statusLabel}
+            </Text>
+          </View>
+        ) : null}
         {details ? (
           <Text numberOfLines={1} style={styles.details}>
             {details}
@@ -35,13 +63,31 @@ export function ProductRow({ name, details, onPress, onPressActions }: ProductRo
     </>
   );
 
-  if (!onPress) return <View style={styles.container}>{content}</View>;
+  const emphasisStyle =
+    statusTone === 'success' ? styles.successContainer : styles.warningContainer;
+
+  if (!onPress) {
+    return (
+      <View
+        accessibilityLabel={accessibilityLabel}
+        accessible={emphasized}
+        style={[styles.container, emphasized && emphasisStyle]}
+      >
+        {content}
+      </View>
+    );
+  }
 
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.container, pressed && styles.rowPressed]}
+      style={({ pressed }) => [
+        styles.container,
+        emphasized && emphasisStyle,
+        pressed && styles.rowPressed,
+      ]}
     >
       {content}
     </Pressable>
@@ -64,6 +110,27 @@ const styles = StyleSheet.create({
   content: { flex: 1, justifyContent: 'center', gap: spacing.xs },
   name: { ...typography.bodySmall, fontSize: 15, fontWeight: '600', color: colors.textPrimary },
   details: { ...typography.caption, color: colors.textSecondary },
+  successContainer: {
+    borderColor: colors.success,
+    borderWidth: 2,
+    backgroundColor: colors.successBackground,
+  },
+  warningContainer: {
+    borderColor: colors.warning,
+    borderWidth: 2,
+    backgroundColor: colors.warningBackground,
+  },
+  statusBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.full,
+  },
+  successBadge: { backgroundColor: colors.success },
+  warningBadge: { backgroundColor: colors.warning },
+  statusLabel: { ...typography.caption, fontSize: 11, fontWeight: '800' },
+  successLabel: { color: colors.onPrimary },
+  warningLabel: { color: colors.onPrimary },
   actions: {
     width: 40,
     minHeight: 48,

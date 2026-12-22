@@ -38,7 +38,7 @@ type PriceOccurrenceRow = {
   product_brand: string | null;
   current_commercialization_type: ProductCommercializationType;
   current_measurement_unit: MeasurementUnit | null;
-  market_id: string;
+  market_id: string | null;
   market_name: string;
   purchased_at: string;
   item_created_at: string;
@@ -231,7 +231,7 @@ const analyticsSQL = {
            pr.commercialization_type AS current_commercialization_type,
            pr.package_unit AS current_measurement_unit,
            p.market_id,
-           m.name AS market_name,
+           COALESCE(m.name, 'Sem mercado') AS market_name,
            p.purchased_at,
            pi.created_at AS item_created_at,
            pi.commercialization_type,
@@ -242,7 +242,7 @@ const analyticsSQL = {
     FROM purchase_items pi
     INNER JOIN purchases p ON p.id = pi.purchase_id
     INNER JOIN products pr ON pr.id = pi.product_id
-    INNER JOIN markets m ON m.id = p.market_id
+    LEFT JOIN markets m ON m.id = p.market_id
     WHERE p.status = 'COMPLETED'
       AND p.deleted_at IS NULL
       AND pi.deleted_at IS NULL

@@ -2,10 +2,12 @@ import { createMarketRepository } from '@/database/repositories/market.repositor
 import { createProductRepository } from '@/database/repositories/product.repository';
 import { createPurchaseItemRepository } from '@/database/repositories/purchase-item.repository';
 import { createPurchaseRepository } from '@/database/repositories/purchase.repository';
+import { createShoppingListRepository } from '@/database/repositories/shopping-list.repository';
 import type { MarketRepository } from '@/domain/repositories/market.repository';
 import type { ProductRepository } from '@/domain/repositories/product.repository';
 import type { PurchaseItemRepository } from '@/domain/repositories/purchase-item.repository';
 import type { PurchaseRepository } from '@/domain/repositories/purchase.repository';
+import type { ShoppingListRepository } from '@/domain/repositories/shopping-list.repository';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 export type PurchaseTransaction = {
@@ -13,6 +15,7 @@ export type PurchaseTransaction = {
   products: ProductRepository;
   purchases: PurchaseRepository;
   purchaseItems: PurchaseItemRepository;
+  shoppingLists: ShoppingListRepository;
 };
 
 export async function runInPurchaseTransaction<T>(
@@ -28,6 +31,7 @@ export async function runInPurchaseTransaction<T>(
       products: createProductRepository(transaction),
       purchases: createPurchaseRepository(transaction),
       purchaseItems: createPurchaseItemRepository(transaction),
+      shoppingLists: createShoppingListRepository(transaction),
     });
     completed = true;
   });
